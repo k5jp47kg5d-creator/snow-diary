@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SNOW DIARY">
+<link rel="manifest" href="manifest.json">
+<title>SNOW DIARY</title>
+<style>
+:root{color-scheme:dark;--bg:#08090d;--panel:#12151d;--panel2:#191e29;--line:#282e3c;--muted:#929bad;--white:#f4f7ff;--ice:#b9d8ff;--blue:#8ebeff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#1b2638 0%,var(--bg) 58%);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 16px calc(92px + env(safe-area-inset-bottom));}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}.flake{position:absolute;top:-15px;color:#eaf4ff;opacity:.72;animation:fall linear infinite;text-shadow:0 0 8px #b8d8ff}.flake:nth-child(3n){opacity:.35}@keyframes fall{to{transform:translate3d(35px,110vh,0) rotate(220deg)}}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 20px}.brand{font-size:13px;letter-spacing:4px;font-weight:800}.brand span{color:var(--ice)}.date{color:var(--muted);font-size:12px}
+h1{font-size:30px;line-height:1.12;margin:8px 0 6px;letter-spacing:-.8px}.sub{color:var(--muted);font-size:14px;margin:0 0 20px}
+.hero{background:linear-gradient(135deg,#1d2b40,#111722 70%);border:1px solid #34445a;border-radius:24px;padding:20px;position:relative;overflow:hidden;margin-bottom:16px}.hero:after{content:"❄";position:absolute;right:14px;top:-16px;font-size:112px;color:#d8eaff;opacity:.09}.eyebrow{font-size:10px;letter-spacing:2px;color:#c5dcf8}.hero strong{display:block;font-size:24px;margin:9px 0 5px}.hero p{margin:0;color:#b5c3d6;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:14px 0}.tile,.card{background:linear-gradient(145deg,#171c26,#10131a);border:1px solid var(--line);border-radius:19px;padding:16px}.tile .emoji{font-size:20px}.tile b{display:block;font-size:24px;margin:10px 0 2px}.tile small{color:var(--muted);font-size:12px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:23px 2px 12px}.section-head h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:12px}
+.item{display:flex;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid #242a35}.item:last-child{border:0}.time{font-size:12px;color:var(--ice);width:45px}.item-main{flex:1}.item-main b{display:block;font-size:14px}.item-main small{color:var(--muted);font-size:12px}.dot{width:7px;height:7px;border-radius:50%;background:#a9cfff;box-shadow:0 0 12px #9dcaff}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:8;display:flex;justify-content:space-around;padding:11px 8px calc(10px + env(safe-area-inset-bottom));background:#0b0d13ed;border-top:1px solid #252b37;backdrop-filter:blur(18px)}nav button{background:none;border:0;color:#7f899b;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:5px 8px}nav button span{font-size:19px}nav button.active{color:#d8eaff}
+.page{display:none}.page.active{display:block}
+button,.btn{cursor:pointer} .primary{background:#dcecff;color:#111927;border:0;border-radius:13px;padding:12px 15px;font-weight:700}.secondary{background:#202938;color:#dcecff;border:1px solid #35445a;border-radius:12px;padding:10px 13px}.full{width:100%;margin-top:10px}
+input,select,textarea{width:100%;background:#0c1018;color:#f4f7ff;border:1px solid #30394a;border-radius:12px;padding:13px;font:inherit;margin:6px 0 12px;outline:none}label{font-size:12px;color:#aab5c6}.formrow{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.task{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #252b37}.task input{width:19px;height:19px;margin:0;accent-color:#b9d8ff}.task.done .taskname{text-decoration:line-through;color:#778294}.taskname{flex:1;font-size:14px}.delete{background:none;border:0;color:#8e9aad;font-size:18px;padding:5px}
+.grade{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #252b37}.grade b{color:#dcecff;font-size:18px}
+.empty{color:#8792a4;text-align:center;padding:22px 8px;font-size:13px}.hint{font-size:11px;color:#7f8a9c;line-height:1.5;margin-top:12px}
+#toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#dcecff;color:#111927;padding:10px 16px;border-radius:30px;font-size:12px;opacity:0;transition:.2s;z-index:20;pointer-events:none}#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="snow"></div>
+<header><div class="brand">❄ <span>SNOW</span> DIARY</div><div class="date" id="today"></div></header>
+<main>
+<section class="page active" id="home">
+  <h1>Твой школьный<br>мир.</h1><p class="sub">Тихий снег, ясные планы и новые цели.</p>
+  <div class="hero"><div class="eyebrow">YOUR WINTER SPACE</div><strong id="greeting">Добро пожаловать ✦</strong><p>Маленькие шаги каждый день — большие результаты.</p></div>
+  <div class="grid">
+    <div class="tile"><span class="emoji">📚</span><b id="taskCount">0</b><small>активных заданий</small></div>
+    <div class="tile"><span class="emoji">⭐</span><b id="avgGrade">—</b><small>средний балл</small></div>
+  </div>
+  <div class="section-head"><h2>Ближайшие уроки</h2><span class="muted" id="weekday"></span></div>
+  <div class="card" id="todaySchedule"></div>
+  <div class="section-head"><h2>На сегодня</h2><span class="muted">TO-DO</span></div>
+  <div class="card" id="homeTasks"></div>
+</section>
+<section class="page" id="schedule">
+  <h1>Расписание</h1><p class="sub">Твоя неделя по полочкам.</p>
+  <div class="card">
+    <label>День недели</label><select id="daySelect"></select>
+    <div id="scheduleList"></div>
+  </div>
+  <div class="section-head"><h2>Добавить урок</h2></div>
+  <div class="card">
+    <label>Предмет</label><input id="lessonName" placeholder="Например, математика">
+    <div class="formrow"><div><label>Время</label><input id="lessonTime" type="time" value="08:30"></div><div><label>Кабинет</label><input id="lessonRoom" placeholder="204"></div></div>
+    <button class="primary full" onclick="addLesson()">＋ Добавить урок</button>
+  </div>
+</section>
+<section class="page" id="tasks">
+  <h1>Домашние задания</h1><p class="sub">Отмечай сделанное и освобождай голову.</p>
+  <div class="card"><label>Новое задание</label><input id="taskInput" placeholder="Что нужно сделать?"><div class="formrow"><div><label>Предмет</label><input id="taskSubject" placeholder="История"></div><div><label>Срок</label><input id="taskDue" type="date"></div></div><button class="primary full" onclick="addTask()">＋ Добавить задание</button></div>
+  <div class="section-head"><h2>Мой список</h2><span class="muted" id="taskSummary"></span></div><div class="card" id="taskList"></div>
+</section>
+<section class="page" id="grades">
+  <h1>Мои оценки</h1><p class="sub">Каждый результат — это опыт.</p>
+  <div class="hero"><div class="eyebrow">GRADE OVERVIEW</div><strong id="gradeBig">—</strong><p>Средний балл по добавленным оценкам</p></div>
+  <div class="card"><label>Предмет</label><input id="gradeSubject" placeholder="Например, английский"><div class="formrow"><div><label>Оценка</label><select id="gradeValue"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option><option>10</option><option>9</option><option>8</option><option>7</option><option>6</option></select></div><div><label>Дата</label><input id="gradeDate" type="date"></div></div><button class="primary full" onclick="addGrade()">＋ Сохранить оценку</button></div>
+  <div class="section-head"><h2>Журнал</h2></div><div class="card" id="gradeList"></div>
+</section>
+<section class="page" id="settings">
+  <h1>Настройки</h1><p class="sub">Твоё пространство — твои правила.</p>
+  <div class="card"><label>Как тебя называть?</label><input id="userName" placeholder="Твоё имя"><button class="primary full" onclick="saveName()">Сохранить</button></div>
+  <div class="card" style="margin-top:12px"><b>❄ Снегопад</b><p class="muted">Анимированный снег на всех страницах.</p><button class="secondary" onclick="toggleSnow()" id="snowToggle">Выключить снег</button></div>
+  <p class="hint">Данные сохраняются на этом устройстве в браузере. Не очищай данные Safari, если хочешь сохранить свой дневник. Это личный дневник: не добавляй конфиденциальную информацию.</p>
+</section>
+</main>
+<nav>
+<button class="active" data-page="home"><span>⌂</span>Главная</button>
+<button data-page="schedule"><span>▦</span>Расписание</button>
+<button data-page="tasks"><span>✓</span>Задания</button>
+<button data-page="grades"><span>☆</span>Оценки</button>
+<button data-page="settings"><span>⚙</span>Ещё</button>
+</nav>
+<div id="toast"></div>
+<script>
+const days=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
+const todayIndex=(new Date().getDay()+6)%7;
+let data={lessons:{},tasks:[],grades:[],name:'',snow:true};
+try{data={...data,...JSON.parse(localStorage.getItem('snowDiary')||'{}')}}catch(e){}
+function save(){localStorage.setItem('snowDiary',JSON.stringify(data));render()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(t){let x=document.getElementById('toast');x.textContent=t;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),1600)}
+function render(){
+ document.getElementById('greeting').textContent=data.name?`Привет, ${data.name} ✦`:'Добро пожаловать ✦';
+ let active=data.tasks.filter(t=>!t.done).length;document.getElementById('taskCount').textContent=active;
+ let avg=data.grades.length?(data.grades.reduce((a,g)=>a+Number(g.value),0)/data.grades.length).toFixed(1):'—';
+ document.getElementById('avgGrade').textContent=avg;document.getElementById('gradeBig').textContent=avg;
+ document.getElementById('taskSummary').textContent=`${active} осталось`;
+ let lessons=(data.lessons[todayIndex]||[]).slice().sort((a,b)=>a.time.localeCompare(b.time));
+ document.getElementById('todaySchedule').innerHTML=lessons.length?lessons.map(l=>`<div class="item"><div class="time">${esc(l.time)}</div><div class="item-main"><b>${esc(l.name)}</b><small>${l.room?'Кабинет '+esc(l.room):'Урок'}</small></div><i class="dot"></i></div>`).join(''):'<div class="empty">На сегодня уроки пока не добавлены.</div>';
+ let tasks=data.tasks.filter(t=>!t.done).slice(0,4);document.getElementById('homeTasks').innerHTML=tasks.length?tasks.map(t=>`<div class="item"><div class="item-main"><b>${esc(t.name)}</b><small>${esc(t.subject||'Без предмета')}</small></div></div>`).join(''):'<div class="empty">Свободное время — тоже важно ❄</div>';
+ renderSchedule();renderTasks();renderGrades();
+}
+function renderSchedule(){
+ let d=Number(document.getElementById('daySelect').value||todayIndex),ls=(data.lessons[d]||[]).slice().sort((a,b)=>a.time.localeCompare(b.time));
+ document.getElementById('scheduleList').innerHTML=ls.length?ls.map((l,i)=>`<div class="item"><div class="time">${esc(l.time)}</div><div class="item-main"><b>${esc(l.name)}</b><small>${l.room?'Кабинет '+esc(l.room):'Урок'}</small></div><button class="delete" onclick="removeLesson(${d},${i})">×</button></div>`).join(''):'<div class="empty">Пока пусто. Добавь первый урок ниже.</div>';
+}
+function addLesson(){let n=document.getElementById('lessonName').value.trim(),d=Number(document.getElementById('daySelect').value);if(!n)return toast('Введи название предмета');(data.lessons[d]??=[]).push({name:n,time:document.getElementById('lessonTime').value,room:document.getElementById('lessonRoom').value.trim()});document.getElementById('lessonName').value='';document.getElementById('lessonRoom').value='';save();toast('Урок добавлен')}
+function removeLesson(d,i){data.lessons[d].splice(i,1);save()}
+function renderTasks(){let el=document.getElementById('taskList');el.innerHTML=data.tasks.length?data.tasks.map((t,i)=>`<div class="task ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${i})"><div class="taskname">${esc(t.name)}<div class="muted">${esc(t.subject||'')} ${t.due?'· до '+esc(t.due):''}</div></div><button class="delete" onclick="deleteTask(${i})">×</button></div>`).join(''):'<div class="empty">Здесь появятся твои задания.</div>'}
+function addTask(){let n=document.getElementById('taskInput').value.trim();if(!n)return toast('Напиши задание');data.tasks.unshift({name:n,subject:document.getElementById('taskSubject').value.trim(),due:document.getElementById('taskDue').value,done:false});document.getElementById('taskInput').value='';document.getElementById('taskSubject').value='';save();toast('Задание добавлено')}
+function toggleTask(i){data.tasks[i].done=!data.tasks[i].done;save()}
+function deleteTask(i){data.tasks.splice(i,1);save()}
+function renderGrades(){document.getElementById('gradeList').innerHTML=data.grades.length?data.grades.map((g,i)=>`<div class="grade"><div><b style="font-size:14px;color:#f4f7ff">${esc(g.subject)}</b><div class="muted">${esc(g.date||'')}</div></div><b>${esc(g.value)}</b><button class="delete" onclick="deleteGrade(${i})">×</button></div>`).join(''):'<div class="empty">Добавь первую оценку.</div>'}
+function addGrade(){let s=document.getElementById('gradeSubject').value.trim();if(!s)return toast('Введи предмет');data.grades.unshift({subject:s,value:document.getElementById('gradeValue').value,date:document.getElementById('gradeDate').value});document.getElementById('gradeSubject').value='';save();toast('Оценка сохранена')}
+function deleteGrade(i){data.grades.splice(i,1);save()}
+function saveName(){data.name=document.getElementById('userName').value.trim();save();toast('Сохранено')}
+function toggleSnow(){data.snow=!data.snow;document.getElementById('snow').style.display=data.snow?'block':'none';document.getElementById('snowToggle').textContent=data.snow?'Выключить снег':'Включить снег';save()}
+function makeSnow(){let c=document.getElementById('snow');c.innerHTML='';for(let i=0;i<34;i++){let f=document.createElement('span');f.className='flake';f.textContent=Math.random()>.5?'•':'❄';f.style.left=Math.random()*100+'%';f.style.fontSize=(7+Math.random()*12)+'px';f.style.animationDuration=(8+Math.random()*14)+'s';f.style.animationDelay=(-Math.random()*20)+'s';c.appendChild(f)}}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.page).classList.add('active');window.scrollTo(0,0)}));
+document.getElementById('daySelect').innerHTML=days.map((d,i)=>`<option value="${i}">${d}</option>`).join('');document.getElementById('daySelect').value=todayIndex;document.getElementById('daySelect').addEventListener('change',renderSchedule);
+let now=new Date();document.getElementById('today').textContent=now.toLocaleDateString('ru-RU',{day:'numeric',month:'short'});document.getElementById('weekday').textContent=days[todayIndex];
+document.getElementById('userName').value=data.name||'';document.getElementById('snow').style.display=data.snow?'block':'none';document.getElementById('snowToggle').textContent=data.snow?'Выключить снег':'Включить снег';
+document.getElementById('gradeDate').value=now.toISOString().slice(0,10);document.getElementById('taskDue').value=now.toISOString().slice(0,10);
+makeSnow();render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
